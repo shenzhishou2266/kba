@@ -108,9 +108,12 @@ data\
 ## 打包绿色版
 
 ```powershell
+$env:RUSTFLAGS = '-C target-feature=+crt-static'
 cargo build --release -p kba-app
 powershell -ExecutionPolicy Bypass -File scripts\package-portable.ps1
 ```
+
+`+crt-static` 把 VC++ 运行库静态链接进 exe，绿色包不再依赖 `VCRUNTIME140.dll`。
 
 输出在 `dist\kba-<版本>-win64-portable\` 和同名 `.zip`。包内包含 `kba.exe`、文档、
 `LICENSE`、`THIRD_PARTY_NOTICES.md`，以及一个空的 `data\`。不包含个人曲库、录音和约

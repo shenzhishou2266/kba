@@ -77,9 +77,12 @@ cargo run -p kba-app -- --doctor
 打包绿色版：
 
 ```powershell
+$env:RUSTFLAGS = '-C target-feature=+crt-static'
 cargo build --release -p kba-app
 powershell -ExecutionPolicy Bypass -File scripts\package-portable.ps1
 ```
+
+`+crt-static` 让 exe 不再依赖 `VCRUNTIME140.dll`，更适合绿色分发。
 
 ## 项目结构
 
