@@ -104,3 +104,18 @@ data\
 
 `kba.exe` 由 `crates/kba-app/build.rs` 通过 `embed-resource` 把图标和版本信息编进可执行文件；
 窗口标题栏、任务栏和桌面快捷方式使用同一个图标。
+
+## 打包绿色版
+
+```powershell
+cargo build --release -p kba-app
+powershell -ExecutionPolicy Bypass -File scripts\package-portable.ps1
+```
+
+输出在 `dist\kba-<版本>-win64-portable\` 和同名 `.zip`。包内包含 `kba.exe`、文档、
+`LICENSE`、`THIRD_PARTY_NOTICES.md`，以及一个空的 `data\`。不包含个人曲库、录音和约
+12 GB 的分析器；首次启动按向导安装分析器，或者手动把已有的 `data\vendor`、`data\models`
+复制进去并修正 `pyvenv.cfg`。
+
+构建 release 版需要 `fxc.exe`（Windows SDK 的 DirectX 着色器编译器）。如果构建时报
+`Failed to find fxc.exe`，安装 Windows SDK 后重试，或通过 `GPUI_FXC_PATH` 指向 `fxc.exe`。

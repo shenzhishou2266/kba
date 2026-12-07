@@ -74,6 +74,13 @@ cargo run -p kba-app -- --doctor
 需要修正 `vendor\venv\pyvenv.cfg` 的 `home`；安装细节、复用已有分析器和 venv 迁移见
 [docs/SETUP.md](docs/SETUP.md)。
 
+打包绿色版：
+
+```powershell
+cargo build --release -p kba-app
+powershell -ExecutionPolicy Bypass -File scripts\package-portable.ps1
+```
+
 ## 项目结构
 
 ```text
@@ -106,6 +113,7 @@ data/              运行时数据（已忽略，不提交）
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：模块边界、所有权规则和测试覆盖。
 - [docs/SETUP.md](docs/SETUP.md)：环境要求、数据目录和分析器安装 / 迁移。
 - [vendor/app-core/VENDOR.md](vendor/app-core/VENDOR.md)：vendored `app-core` 的来源和本地补丁。
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：第三方组件、来源和许可。
 
 ## 开发
 
@@ -154,5 +162,15 @@ cargo clippy --workspace --all-targets
 
 ## 许可
 
-自用阶段暂不决策。`app-core` 来自 Nightingale（GPL-3.0-or-later），一旦对外分发，
-本项目整体需要遵循 GPL。
+Copyright (C) 2026 K吧 contributors.
+
+本项目按 **GNU General Public License v3.0 or later（GPL-3.0-or-later）** 发布，
+完整文本见 [LICENSE](LICENSE)。
+
+`vendor/app-core` 来自 Nightingale，按 GPL-3.0-or-later 授权并被链接进本程序，
+因此整个 K吧 也必须按 GPL 分发。
+
+对外分发 `kba.exe` 或绿色包时，必须同时提供本项目的完整对应源代码或有效的源代码获取方式
+（GPL-3.0 第 6 条），保留第三方版权与许可声明，并附带 GPL-3.0 文本。第三方组件见
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。当前源码保存在私有仓库；
+对外分发前需要把对应源码一并提供给接收者，或把源码公开到可访问的位置。

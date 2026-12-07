@@ -6,6 +6,9 @@
 # ---- Runtime data (music library, analyzer, models, recordings) ----
 /data/
 
+# ---- Local distribution packages ----
+/dist/
+
 # ---- IDE / editor ----
 /.idea/
 /.vscode/

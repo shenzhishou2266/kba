@@ -33,6 +33,8 @@ Local edits kept on top of upstream:
 
 - removed `[lints] workspace = true` from `Cargo.toml` (there is no parent
   workspace for a non-member path dependency)
+- added `license = "GPL-3.0-or-later"` to `Cargo.toml` and copied the GPL text to
+  `LICENSE`; upstream metadata did not carry a license field
 - `src/scanner.rs`, `src/lyrics.rs`, `src/lrc.rs`: after a scan, import a local
   song's same-named `.lrc` / `.elrc` into the lyrics cache. Timed LRC is stored
   with per-line windows (playback works immediately, later analysis aligns
