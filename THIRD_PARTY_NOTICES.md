@@ -30,6 +30,8 @@ K吧（`kba`）以 **GPL-3.0-or-later** 发布，完整文本见 [LICENSE](LICEN
 | lofty | 0.23.3 | MIT OR Apache-2.0 |
 | ureq | 3.x | MIT OR Apache-2.0 |
 | zip | 4.x | MIT |
+| chardetng | 1.0.0 | Apache-2.0 OR MIT |
+| encoding_rs | 0.8.x | (Apache-2.0 OR MIT) AND BSD-3-Clause |
 
 完整的传递依赖和精确版本见 [Cargo.lock](Cargo.lock)。这些 crate 的许可证文本随各自的
 crate 源码一起分发，可从 crates.io 或 `cargo vendor` 获取。

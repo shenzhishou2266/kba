@@ -128,7 +128,7 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets
 ```
 
-当前测试共 465 个（`app-core` 55、`kba-app` 202、`kba-audio` 104、`kba-bridge` 13、
+当前测试共 469 个（`app-core` 59、`kba-app` 202、`kba-audio` 104、`kba-bridge` 13、
 `kba-core` 72、`kba-ui` 19）。GPUI 渲染、真实声卡和文件对话框仍需手工冒烟，
 清单见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#手工冒烟清单)。
 

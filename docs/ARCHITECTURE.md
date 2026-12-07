@@ -79,17 +79,17 @@ kba-app ──> kba-ui
 cargo test --workspace
 ```
 
-当前覆盖（2026-12-07）：
+当前覆盖（2026-12-08）：
 
 | crate | 测试 |
 |---|---:|
-| app-core (vendored) | 55 |
+| app-core (vendored) | 59 |
 | kba-app | 202 |
 | kba-core | 72 |
 | kba-audio | 104 |
 | kba-bridge | 13 |
 | kba-ui | 19 |
-| **合计** | **465** |
+| **合计** | **469** |
 
 纯逻辑模块（`play_queue`、`task_slot`、`requests`、`catalog`、`library_browser`、
 `sing_stage`、`works_panel`、`leaderboard_panel`、`recordings_store`、

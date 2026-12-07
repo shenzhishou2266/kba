@@ -268,51 +268,24 @@ fn consume_text_remainder(s: &str) -> String {
 
 // ─── Encoding ────────────────────────────────────────────────────────
 
+/// Decode text files (sidecar `.lrc`/`.elrc`, USDX descriptors) that may come
+/// from any source. UTF-8 and UTF-16 BOMs are authoritative; otherwise the
+/// encoding is detected so Chinese GBK/GB18030 lyrics do not turn into CP1252
+/// mojibake (`雪` -> `Ñ©`). Western legacy files still fall back to
+/// windows-1252, which is the previous behaviour.
 pub(crate) fn decode_text(bytes: &[u8]) -> String {
-    let stripped = if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) {
-        &bytes[3..]
-    } else {
-        bytes
-    };
+    if let Some((encoding, bom_len)) = encoding_rs::Encoding::for_bom(bytes) {
+        return encoding.decode(&bytes[bom_len..]).0.into_owned();
+    }
 
-    if let Ok(s) = std::str::from_utf8(stripped) {
+    if let Ok(s) = std::str::from_utf8(bytes) {
         return s.to_string();
     }
 
-    stripped.iter().map(|&b| cp1252_to_char(b)).collect()
-}
-
-fn cp1252_to_char(b: u8) -> char {
-    match b {
-        0x80 => '\u{20AC}',
-        0x82 => '\u{201A}',
-        0x83 => '\u{0192}',
-        0x84 => '\u{201E}',
-        0x85 => '\u{2026}',
-        0x86 => '\u{2020}',
-        0x87 => '\u{2021}',
-        0x88 => '\u{02C6}',
-        0x89 => '\u{2030}',
-        0x8A => '\u{0160}',
-        0x8B => '\u{2039}',
-        0x8C => '\u{0152}',
-        0x8E => '\u{017D}',
-        0x91 => '\u{2018}',
-        0x92 => '\u{2019}',
-        0x93 => '\u{201C}',
-        0x94 => '\u{201D}',
-        0x95 => '\u{2022}',
-        0x96 => '\u{2013}',
-        0x97 => '\u{2014}',
-        0x98 => '\u{02DC}',
-        0x99 => '\u{2122}',
-        0x9A => '\u{0161}',
-        0x9B => '\u{203A}',
-        0x9C => '\u{0153}',
-        0x9E => '\u{017E}',
-        0x9F => '\u{0178}',
-        _ => b as char,
-    }
+    let mut detector = chardetng::EncodingDetector::new(chardetng::Iso2022JpDetection::Allow);
+    detector.feed(bytes, true);
+    let encoding = detector.guess(None, chardetng::Utf8Detection::Deny);
+    encoding.decode(bytes).0.into_owned()
 }
 
 // ─── Sibling resolution ──────────────────────────────────────────────
@@ -547,4 +520,41 @@ pub(crate) fn build_usdx_song(path: &Path, cache: &CacheDir) -> Result<Song, Nig
     };
 
     Ok(song)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::decode_text;
+
+    #[test]
+    fn decodes_gbk_lyrics_instead_of_cp1252_mojibake() {
+        // `[00:01.00]忽然下的一场雪` encoded as GBK, the common case for
+        // Chinese LRC files downloaded from local music tools.
+        let bytes = [
+            0x5B, 0x30, 0x30, 0x3A, 0x30, 0x31, 0x2E, 0x30, 0x30, 0x5D, 0xBA, 0xF6, 0xC8, 0xBB,
+            0xCF, 0xC2, 0xB5, 0xC4, 0xD2, 0xBB, 0xB3, 0xA1, 0xD1, 0xA9,
+        ];
+        assert_eq!(decode_text(&bytes), "[00:01.00]忽然下的一场雪");
+    }
+
+    #[test]
+    fn strips_a_utf8_bom() {
+        let mut bytes = vec![0xEF, 0xBB, 0xBF];
+        bytes.extend_from_slice("雪".as_bytes());
+        assert_eq!(decode_text(&bytes), "雪");
+    }
+
+    #[test]
+    fn decodes_utf16_with_a_bom() {
+        let mut bytes = vec![0xFF, 0xFE];
+        for unit in "雪".encode_utf16() {
+            bytes.extend_from_slice(&unit.to_le_bytes());
+        }
+        assert_eq!(decode_text(&bytes), "雪");
+    }
+
+    #[test]
+    fn keeps_western_legacy_text_readable() {
+        assert_eq!(decode_text(b"caf\xe9 cr\xe8me"), "café crème");
+    }
 }

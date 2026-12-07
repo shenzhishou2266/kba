@@ -50,6 +50,10 @@ Local edits kept on top of upstream:
   Folder scans prune against the union of every root (adding or removing one
   folder no longer wipes the others), and `clear_library()` empties the table
   when the last folder is removed.
+- `src/usdx.rs`: decode sidecar `.lrc` / `.elrc` and USDX text with
+  `encoding_rs` / `chardetng`. UTF-8 and UTF-16 BOMs are authoritative;
+  otherwise the encoding is detected, so GBK/GB18030 lyrics no longer turn
+  into CP1252 mojibake. Added the `encoding_rs` and `chardetng` dependencies.
 
 `build.rs` still looks for a `.env` next to the package's parent
 (`vendor/.env`); the only forwarded key is `PIXABAY_API_KEY` and a missing file is

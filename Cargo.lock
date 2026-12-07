@@ -107,9 +107,11 @@ dependencies = [
  "base64",
  "blake3",
  "chacha20poly1305",
+ "chardetng",
  "diesel",
  "dirs 6.0.0",
  "dotenvy",
+ "encoding_rs",
  "libsqlite3-sys",
  "lofty",
  "md-5",
@@ -921,6 +923,17 @@ dependencies = [
  "cipher",
  "poly1305",
  "zeroize",
+]
+
+[[package]]
+name = "chardetng"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "13de944a44b5064ee5d3a5ceccc49a41bfec50f2580e66f82e87703acdb88b53"
+dependencies = [
+ "cfg-if",
+ "encoding_rs",
+ "memchr",
 ]
 
 [[package]]
