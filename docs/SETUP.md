@@ -61,6 +61,9 @@ cargo run -p kba-app -- --doctor
 # analyzer: Ready
 ```
 
+开发构建把诊断信息输出到终端；release / 绿色版使用 Windows GUI 子系统，
+`--doctor` 会弹出诊断对话框。
+
 注意：`app_core::run_vendor_setup` 会**先清空 vendor 目录**。首次运行向导必须先检查
 `app_core::is_ready()`，已经就绪时直接跳过，否则会把复制好的环境删掉重下。
 

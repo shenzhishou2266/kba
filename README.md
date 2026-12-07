@@ -70,6 +70,8 @@ cargo run -p kba-app -- --doctor
 # analyzer: Ready
 ```
 
+开发构建把诊断信息输出到终端；release / 绿色版是 GUI 程序，`--doctor` 会弹出诊断对话框。
+
 发布时把 `kba.exe` 和 `data\` 放在同一层，不需要安装器。`data\` 里已有分析器时，整体移动后
 需要修正 `vendor\venv\pyvenv.cfg` 的 `home`；安装细节、复用已有分析器和 venv 迁移见
 [docs/SETUP.md](docs/SETUP.md)。

@@ -1,3 +1,8 @@
+#![cfg_attr(
+    all(windows, not(debug_assertions)),
+    windows_subsystem = "windows"
+)]
+
 mod play_queue;
 mod playback_session;
 mod requests;
@@ -13,8 +18,22 @@ fn main() {
     }
 
     if std::env::args().any(|arg| arg == "--doctor") {
-        println!("data: {}", kba_bridge::data_dir().display());
-        println!("analyzer: {:?}", kba_bridge::analyzer_state());
+        let report = format!(
+            "data: {}\nanalyzer: {:?}",
+            kba_bridge::data_dir().display(),
+            kba_bridge::analyzer_state()
+        );
+        #[cfg(all(windows, not(debug_assertions)))]
+        {
+            rfd::MessageDialog::new()
+                .set_title("K吧 诊断")
+                .set_description(report)
+                .show();
+        }
+        #[cfg(not(all(windows, not(debug_assertions))))]
+        {
+            println!("{report}");
+        }
         return;
     }
 
