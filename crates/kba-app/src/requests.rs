@@ -50,6 +50,7 @@ pub enum Resource {
     Playlists,
     AudioSettings,
     InputDevices,
+    CacheStats,
 }
 
 /// The three places lyrics are requested from.
@@ -86,6 +87,7 @@ pub enum RequestPayload {
     Playlists(Result<Vec<PlaylistView>, String>),
     AudioSettings(kba_bridge::AudioSettings),
     InputDevices(Vec<String>),
+    CacheStats(kba_bridge::CacheStatsView),
 }
 
 impl RequestPayload {
@@ -100,6 +102,7 @@ impl RequestPayload {
             Self::Playlists(_) => Resource::Playlists,
             Self::AudioSettings(_) => Resource::AudioSettings,
             Self::InputDevices(_) => Resource::InputDevices,
+            Self::CacheStats(_) => Resource::CacheStats,
         }
     }
 }
@@ -121,6 +124,7 @@ pub struct Requests {
     playlists: TaskSlot<RequestKey>,
     audio_settings: TaskSlot<RequestKey>,
     input_devices: TaskSlot<RequestKey>,
+    cache_stats: TaskSlot<RequestKey>,
     audio_settings_loaded: bool,
 }
 
@@ -142,6 +146,7 @@ impl Requests {
             playlists: TaskSlot::new(),
             audio_settings: TaskSlot::new(),
             input_devices: TaskSlot::new(),
+            cache_stats: TaskSlot::new(),
             audio_settings_loaded: false,
         }
     }
@@ -200,6 +205,11 @@ impl Requests {
             .try_begin(RequestKey::singleton(Resource::InputDevices))
     }
 
+    pub fn cache_stats(&mut self) -> Option<Ticket<RequestKey>> {
+        self.cache_stats
+            .try_begin(RequestKey::singleton(Resource::CacheStats))
+    }
+
     /// Invalidates any in-flight playlist read and starts a refresh after a
     /// mutation, so a stale read cannot land on top of the mutation result.
     pub fn playlists_mutation(&mut self) -> Ticket<RequestKey> {
@@ -245,6 +255,7 @@ impl Requests {
             Resource::Playlists => &self.playlists,
             Resource::AudioSettings => &self.audio_settings,
             Resource::InputDevices => &self.input_devices,
+            Resource::CacheStats => &self.cache_stats,
         }
     }
 
@@ -259,6 +270,7 @@ impl Requests {
             Resource::Playlists => &mut self.playlists,
             Resource::AudioSettings => &mut self.audio_settings,
             Resource::InputDevices => &mut self.input_devices,
+            Resource::CacheStats => &mut self.cache_stats,
         }
     }
 }

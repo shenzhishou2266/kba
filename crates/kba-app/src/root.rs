@@ -127,6 +127,15 @@ struct ScrollDrag {
     max_offset: f32,
 }
 
+/// One cache group the settings screen can clear.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum CacheKind {
+    Lyrics,
+    Songs,
+    Videos,
+    Models,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum GainChannel {
     Instrumental,
@@ -157,6 +166,10 @@ enum BackendEvent {
     RecordingDeleted(Result<String, String>),
     RecordingExported(Result<String, String>),
     RecordingRenamed(Result<(String, String), String>),
+    CacheCleared {
+        kind: CacheKind,
+        result: Result<usize, String>,
+    },
     RemixReady {
         recording: RecordingView,
         source: Result<RemixSource, RemixError>,
@@ -196,6 +209,9 @@ pub struct RootView {
     works_panel: WorksPanel,
     status_line: StatusLine,
     cover_cache: Entity<CoverCache>,
+    cache_stats: Option<kba_bridge::CacheStatsView>,
+    cache_confirm: Option<CacheKind>,
+    cache_clearing: Option<CacheKind>,
 
     save_prompt: Option<PendingLeave>,
     seek_hover: Option<(PlaybackTarget, f32)>,
@@ -290,6 +306,9 @@ impl RootView {
             works_panel: WorksPanel::new(),
             status_line: StatusLine::default(),
             cover_cache,
+            cache_stats: None,
+            cache_confirm: None,
+            cache_clearing: None,
 
             save_prompt: None,
             seek_hover: None,
@@ -961,6 +980,7 @@ impl RootView {
                 }
                 true
             }
+            BackendEvent::CacheCleared { kind, result } => self.apply_cache_cleared(kind, result),
             BackendEvent::RemixReady { recording, source } => {
                 let source = match source {
                     Ok(source) => source,
@@ -1105,6 +1125,10 @@ impl RootView {
             }
             RequestPayload::InputDevices(devices) => {
                 self.input_devices = devices;
+                true
+            }
+            RequestPayload::CacheStats(stats) => {
+                self.cache_stats = Some(stats);
                 true
             }
         }
@@ -1365,8 +1389,10 @@ impl RootView {
     fn leave_settings(&mut self, cx: &mut Context<Self>) {
         self.screen = Screen::Settings;
         self.dismiss_transient_overlays();
+        self.cache_confirm = None;
         self.request_audio_settings();
         self.request_input_devices();
+        self.request_cache_stats();
         cx.notify();
     }
 

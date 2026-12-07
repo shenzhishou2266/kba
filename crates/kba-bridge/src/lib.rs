@@ -772,6 +772,105 @@ pub fn rescan_library() -> Result<(), String> {
     Ok(())
 }
 
+// ─── Cache ───────────────────────────────────────────────────────────
+
+/// Disk usage shown by the settings cache panel. `songs_bytes` covers the
+/// per-song cache (lyrics, covers, transcripts, stems), `models_bytes` the
+/// downloaded analyzer models, and `clearable_videos_bytes` only the redundant
+/// video versions `clear_video_cache` removes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CacheStatsView {
+    pub songs_bytes: u64,
+    pub lyrics_files: usize,
+    pub lyrics_bytes: u64,
+    pub videos_bytes: u64,
+    pub models_bytes: u64,
+    pub clearable_videos_bytes: u64,
+}
+
+/// Measures every cache root. Walks the cache/model directories, so call it on
+/// a worker thread.
+pub fn cache_stats() -> CacheStatsView {
+    let stats = app_core::CacheStats::calculate();
+    let (lyrics_files, lyrics_bytes) = lyrics_cache_stats();
+    CacheStatsView {
+        songs_bytes: stats.songs_bytes,
+        lyrics_files,
+        lyrics_bytes,
+        videos_bytes: stats.videos_bytes,
+        models_bytes: stats.models_bytes,
+        clearable_videos_bytes: stats.clearable_videos_bytes,
+    }
+}
+
+fn lyrics_cache_stats() -> (usize, u64) {
+    let dir = app_core::CacheDir::new().path;
+    let mut files = 0;
+    let mut bytes = 0;
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let Ok(name) = entry.file_name().into_string() else {
+            continue;
+        };
+        if !name.ends_with("_lyrics.json") {
+            continue;
+        }
+        if let Ok(metadata) = entry.metadata() {
+            files += 1;
+            bytes += metadata.len();
+        }
+    }
+    (files, bytes)
+}
+
+/// Deletes only the cached lyrics files, leaving analysis results, covers and
+/// the source audio alone. A later scan re-imports sidecar `.lrc`/`.elrc`
+/// lyrics, which is the cheap way to pick up an encoding or text fix.
+pub fn clear_lyrics_cache() -> Result<usize, String> {
+    let dir = app_core::CacheDir::new().path;
+    let entries =
+        std::fs::read_dir(dir).map_err(|error| format!("读取歌词缓存目录失败: {error}"))?;
+    let mut removed = 0;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let is_lyrics = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.ends_with("_lyrics.json"));
+        if is_lyrics && std::fs::remove_file(&path).is_ok() {
+            removed += 1;
+        }
+    }
+    Ok(removed)
+}
+
+/// Deletes every analyzed song's cache and marks it unanalyzed, so the next
+/// analysis pass can rebuild it. Covers and the original audio stay untouched.
+pub fn clear_song_cache() -> Result<usize, String> {
+    ensure_library()?;
+    if app_core::SongsStore::load_all().analysis_busy_count > 0 {
+        return Err("有歌曲正在分析，请等待分析结束后再清理".to_string());
+    }
+    app_core::delete_cache(app_core::SongTarget::Filter {
+        filters: app_core::LibraryMenuFilters::default(),
+    })
+}
+
+/// Drops the redundant video versions kept by the video cache.
+pub fn clear_video_cache() {
+    app_core::clear_videos();
+}
+
+/// Deletes the downloaded analyzer models; the next analysis downloads them
+/// again. Refused while analysis is running so a worker never loses a model.
+pub fn clear_model_cache() -> Result<(), String> {
+    ensure_library()?;
+    if app_core::SongsStore::load_all().analysis_busy_count > 0 {
+        return Err("有歌曲正在分析，请等待分析结束后再清理".to_string());
+    }
+    app_core::clear_models();
+    Ok(())
+}
+
 // ─── Lyrics ──────────────────────────────────────────────────────────
 
 /// Loads the timed transcript written by the analyzer, falling back to the
