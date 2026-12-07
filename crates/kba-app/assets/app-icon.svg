@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="kba-tile" x1="4" y1="4" x2="124" y2="124" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff705c" />
+      <stop offset="1" stop-color="#e91e63" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="26.5" fill="url(#kba-tile)" />
+  <g transform="translate(4 4) scale(0.9375)">
+    <g fill="none" stroke="#ffffff" stroke-width="13.5" stroke-linecap="round">
+      <path d="M38 31V97" />
+      <path d="M44 64L76 33" />
+      <path d="M44 64L76 95" />
+    </g>
+    <g fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round">
+      <path d="M90.46 53.35A13 13 0 0 1 90.46 74.65" />
+      <path d="M94.76 47.21A20.5 20.5 0 0 1 94.76 80.79" />
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,86 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# Symphonia's MP3 decode is unusably slow in an unoptimized build (~30 s for a
+# 4-minute stem). Optimize only the decoder and the engine; the rest of the
+# workspace stays at the normal fast-to-compile debug settings.
+[profile.dev.package.kba-audio]
+opt-level = 2
+
+# GPUI itself is the hot path for layout, text shaping and painting. In a plain
+# debug build every frame is slow enough to make window dragging, scrolling and
+# button feedback feel laggy, so optimize just the UI framework (plus image
+# decoding for album art) while the app's own code stays quick to rebuild.
+[profile.dev.package.gpui]
+opt-level = 2
+
+[profile.dev.package.taffy]
+opt-level = 2
+
+[profile.dev.package.image]
+opt-level = 2
+
+[profile.dev.package.zune-jpeg]
+opt-level = 2
+
+[profile.dev.package.png]
+opt-level = 2
+
+[profile.dev.package.kba-app]
+opt-level = 2
+
+[profile.dev.package.flacenc]
+opt-level = 2
+
+[profile.dev.package.symphonia]
+opt-level = 2
+[profile.dev.package.symphonia-core]
+opt-level = 2
+[profile.dev.package.symphonia-metadata]
+opt-level = 2
+[profile.dev.package.symphonia-utils-xiph]
+opt-level = 2
+[profile.dev.package.symphonia-bundle-mp3]
+opt-level = 2
+[profile.dev.package.symphonia-bundle-flac]
+opt-level = 2
+[profile.dev.package.symphonia-codec-aac]
+opt-level = 2
+[profile.dev.package.symphonia-codec-adpcm]
+opt-level = 2
+[profile.dev.package.symphonia-codec-alac]
+opt-level = 2
+[profile.dev.package.symphonia-codec-pcm]
+opt-level = 2
+[profile.dev.package.symphonia-codec-vorbis]
+opt-level = 2
+[profile.dev.package.symphonia-format-caf]
+opt-level = 2
+[profile.dev.package.symphonia-format-isomp4]
+opt-level = 2
+[profile.dev.package.symphonia-format-mkv]
+opt-level = 2
+[profile.dev.package.symphonia-format-ogg]
+opt-level = 2
+[profile.dev.package.symphonia-format-riff]
+opt-level = 2
+
+[workspace.dependencies]
+gpui = "=0.2.2"
+
+kba-audio = { path = "crates/kba-audio" }
+kba-bridge = { path = "crates/kba-bridge" }
+kba-core = { path = "crates/kba-core" }
+kba-ui = { path = "crates/kba-ui" }

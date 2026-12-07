@@ -1,0 +1,33 @@
+# ---- Build output ----
+/target/
+**/target/
+*.pdb
+
+# ---- Runtime data (music library, analyzer, models, recordings) ----
+/data/
+
+# ---- IDE / editor ----
+/.idea/
+/.vscode/
+*.iml
+
+# ---- Local agent tooling (skills installed for the working environment) ----
+/.agents/
+
+# ---- Logs, dumps and OS junk ----
+*.log
+*.dmp
+Thumbs.db
+Desktop.ini
+.DS_Store
+ehthumbs.db
+
+# ---- Local environment / secrets ----
+.env
+.env.*
+/vendor/.env
+
+# ---- Rust / Cargo scratch files ----
+**/*.rs.bk
+*.orig
+*.rej

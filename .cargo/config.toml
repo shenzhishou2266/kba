@@ -1,0 +1,2 @@
+[env]
+KBA_DATA_DIR = { value = "data", relative = true }

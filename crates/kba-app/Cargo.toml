@@ -1,0 +1,25 @@
+[package]
+name = "kba-app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "kba"
+path = "src/main.rs"
+
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "3.0"
+
+[dependencies]
+gpui.workspace = true
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "gif"] }
+rfd = { version = "0.16", default-features = false, features = ["common-controls-v6"] }
+kba-audio.workspace = true
+kba-bridge.workspace = true
+kba-core.workspace = true
+kba-ui.workspace = true
+unicode-segmentation = "1"
+
+[lints]
+workspace = true

@@ -1,0 +1,103 @@
+# 安装与运行
+
+K吧是绿色版布局：程序和数据都放在同一个文件夹里，整个文件夹可以任意移动，不需要安装器。
+
+## 环境要求
+
+- Windows 10/11（当前主要开发和验证平台）
+- Rust 1.94.1，由仓库根目录的 `rust-toolchain.toml` 固定
+- MSVC 工具链（Visual Studio Build Tools 的“使用 C++ 的桌面开发”）
+- 可用的音频输出和麦克风设备
+
+## 从源码运行
+
+```bash
+cargo run -p kba-app
+```
+
+开发时 `.cargo/config.toml` 会把 `KBA_DATA_DIR` 指向项目根目录的 `data\`：
+
+```toml
+[env]
+KBA_DATA_DIR = { value = "data", relative = true }
+```
+
+也可以用环境变量手动覆盖；相对路径按当前工作目录解析。
+
+## 数据目录
+
+数据目录采用**可执行文件旁边的 `data\`**。发布时把 `kba.exe` 和 `data\` 放在同一层即可。
+
+`data\` 里的内容都属于本机运行时数据，已被 `.gitignore` 排除，不应提交到仓库：
+
+```text
+data/
+  vendor/       Python 运行时、依赖和分析器脚本
+  models/       人声分离、语音识别等模型
+  cache/        按曲库文件哈希存放的分析产物
+  recordings/   保存的作品（混音音频 + JSON sidecar + 干声）
+  songs.db      曲库索引
+  config.json   分析器与库设置
+  settings.json 界面主题等设置
+  playlists.json
+  profiles.json
+```
+
+## 首次启动
+
+首次启动会检查分析器：
+
+- 已就绪：直接进入主界面。
+- 未就绪：显示安装页，在工作线程里安装，并通过进度条反馈。
+
+安装过程会下载 Python 运行时、依赖和模型，体积较大。数据目录里已有的安装会被识别。
+
+可以用 `--doctor` 检查数据目录和分析器状态：
+
+```bash
+cargo run -p kba-app -- --doctor
+# data: <项目根目录>\data
+# analyzer: Ready
+```
+
+注意：`app_core::run_vendor_setup` 会**先清空 vendor 目录**。首次运行向导必须先检查
+`app_core::is_ready()`，已经就绪时直接跳过，否则会把复制好的环境删掉重下。
+
+## 复用已有的分析器安装
+
+如果本机已经跑过 Nightingale（例如 `D:\SOFTWARE\Nightingale-Portable`），不必重新下载
+数 GB 的依赖和模型。把它的 `data\vendor`（约 6 GB）和 `data\models`（约 6 GB）复制到
+本项目的 `data\` 下即可。
+
+复制后**必须**把 `vendor\venv\pyvenv.cfg` 的 `home` 改成新目录里的基础解释器：
+
+```ini
+home = <项目根目录>\data\vendor\python\cpython-3.10.22-windows-x86_64-none
+```
+
+venv 不可直接搬动，改这一行才是关键；否则它仍然指向旧安装，旧目录一删就无法启动。
+每次移动 `data\` 之后都要重新改这一行。
+
+不要复制这些（它们属于 Nightingale 的状态，不是运行时）：
+
+- `cache\`：分析产物，按曲库文件哈希存放
+- `songs.db`、`songs.db-wal`、`songs.db-shm`：曲库
+- `config.json`：会带入 Nightingale 的 `data_path` 和界面设置
+
+验证：
+
+```powershell
+& "<项目根目录>\data\vendor\venv\Scripts\python.exe" -c "import torch, whisperx, audio_separator; print(torch.__version__)"
+```
+
+## 发布
+
+发布目录只需要：
+
+```text
+kba.exe
+data\
+```
+
+`kba.exe` 由 `crates/kba-app/build.rs` 通过 `embed-resource` 把图标和版本信息编进可执行文件；
+窗口标题栏、任务栏和桌面快捷方式使用同一个图标。
