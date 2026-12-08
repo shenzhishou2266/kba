@@ -59,8 +59,8 @@ crates/
 
 ## scripts 与 packaging
 
-- `scripts/package-portable.ps1`：把 release 构建、文档、许可证和绿色版数据目录说明
-  组装成可分发目录和同名 zip。
+- `scripts/package-portable.ps1`：把 release 构建、README 截图、文档、许可证和绿色版
+  数据目录说明组装成可分发目录和同名 zip。
 - `packaging/PORTABLE-README.txt`：绿色版根目录的快速说明。
 - `packaging/DATA-README.txt`：绿色版 `data\README.txt` 的文本。
 

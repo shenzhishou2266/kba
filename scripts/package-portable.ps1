@@ -33,6 +33,7 @@ Copy-Item (Join-Path $root 'README.md') $out
 Copy-Item (Join-Path $root 'LICENSE') $out
 Copy-Item (Join-Path $root 'THIRD_PARTY_NOTICES.md') $out
 Copy-Item (Join-Path $root 'packaging\PORTABLE-README.txt') $out
+Copy-Item (Join-Path $root 'screenshot') $out -Recurse
 Copy-Item (Join-Path $root 'docs') $out -Recurse
 
 $iconDir = Join-Path $out 'crates\kba-app\assets'
