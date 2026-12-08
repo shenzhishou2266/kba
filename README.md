@@ -72,8 +72,9 @@ K吧是一个自用的 PC 端 K 歌应用，项目名和可执行文件为 `kba`
 
 ### 绿色版
 
-在 GitHub Releases 下载最新的 `kba-<版本>-win64-portable.zip`，解压到任意目录，双击
-`kba.exe` 启动。不需要安装器，整个文件夹可以移动。
+在 [GitHub Releases](https://github.com/shenzhishou2266/kba/releases/latest) 下载最新的
+`kba-<版本>-win64-portable.zip`，解压到任意目录，双击 `kba.exe` 启动。不需要安装器，
+整个文件夹可以移动。
 
 首次启动会检查分析器：
 
