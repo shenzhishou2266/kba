@@ -11,4 +11,4 @@ K吧 绿色版（Windows x64）
 5. 本程序按 GPL-3.0-or-later 发布，完整许可见 LICENSE。
    第三方组件和来源见 THIRD_PARTY_NOTICES.md。
 
-更多说明见 docs\README.md、docs\SETUP.md 和 docs\USAGE.md。
+更多说明见 docs\SETUP.md 和 docs\USAGE.md。

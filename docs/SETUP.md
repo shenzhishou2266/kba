@@ -45,7 +45,7 @@ data/
   recordings/         保存的作品（混音音频 + JSON sidecar + 干声）
 ```
 
-目录和文件的完整说明见 [PROJECT-FILES.md](PROJECT-FILES.md)。
+`data\` 里的内容都属于本机运行时数据；不要提交到仓库。
 
 ## 首次启动
 

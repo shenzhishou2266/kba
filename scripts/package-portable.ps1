@@ -32,11 +32,11 @@ Copy-Item $exe (Join-Path $out 'kba.exe')
 Copy-Item (Join-Path $root 'LICENSE') $out
 Copy-Item (Join-Path $root 'THIRD_PARTY_NOTICES.md') $out
 Copy-Item (Join-Path $root 'packaging\PORTABLE-README.txt') $out
-Copy-Item (Join-Path $root 'docs') $out -Recurse
 
-$iconDir = Join-Path $out 'crates\kba-app\assets'
-New-Item -ItemType Directory -Path $iconDir -Force | Out-Null
-Copy-Item (Join-Path $root 'crates\kba-app\assets\app-icon.svg') $iconDir
+$docsDir = Join-Path $out 'docs'
+New-Item -ItemType Directory -Path $docsDir -Force | Out-Null
+Copy-Item (Join-Path $root 'docs\SETUP.md') $docsDir
+Copy-Item (Join-Path $root 'docs\USAGE.md') $docsDir
 
 $vendorDir = Join-Path $out 'vendor\app-core'
 New-Item -ItemType Directory -Path $vendorDir -Force | Out-Null
