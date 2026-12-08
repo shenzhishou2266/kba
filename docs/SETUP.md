@@ -1,6 +1,6 @@
 # 安装与运行
 
-K吧是绿色版布局：程序和数据都放在同一个文件夹里，不需要安装器。程序目录可以整体移动；
+K吧 是绿色版布局：程序和数据都放在同一个文件夹里，不需要安装器。程序目录可以整体移动；
 如果 `data\` 里已经装有分析器，移动后需要修正 venv 的 `pyvenv.cfg`（见下文）。
 
 ## 环境要求
@@ -33,16 +33,19 @@ KBA_DATA_DIR = { value = "data", relative = true }
 
 ```text
 data/
-  vendor/       Python 运行时、依赖和分析器脚本
-  models/       人声分离、语音识别等模型
-  cache/        按曲库文件哈希存放的分析产物
-  recordings/   保存的作品（混音音频 + JSON sidecar + 干声）
-  songs.db      曲库索引
-  config.json   分析器与库设置
-  settings.json 界面主题等设置
-  playlists.json
-  profiles.json
+  songs.db            曲库索引（SQLite）
+  config.json         分析器、曲库文件夹、麦克风等设置
+  profiles.json       演唱者档案
+  settings.json       主题等界面设置
+  playlists.json      歌单
+  cache/              按歌曲哈希存放的歌词、音轨和分析结果
+  videos/             视频相关缓存
+  models/             人声分离 / 识别模型
+  vendor/             Python 运行时、依赖和分析器脚本
+  recordings/         保存的作品（混音音频 + JSON sidecar + 干声）
 ```
+
+目录和文件的完整说明见 [PROJECT-FILES.md](PROJECT-FILES.md)。
 
 ## 首次启动
 
@@ -105,8 +108,8 @@ data\
 
 如果 `data\` 里带分析器，发布包移动到新位置后仍需修正 `vendor\venv\pyvenv.cfg` 的 `home`。
 
-`kba.exe` 由 `crates/kba-app/build.rs` 通过 `embed-resource` 把图标和版本信息编进可执行文件；
-窗口标题栏、任务栏和桌面快捷方式使用同一个图标。
+`kba.exe` 由 `crates/kba-app/build.rs` 通过 `embed-resource` 把图标和版本信息编进可执行
+文件；窗口标题栏、任务栏和桌面快捷方式使用同一个图标。
 
 ## 打包绿色版
 
@@ -119,9 +122,29 @@ powershell -ExecutionPolicy Bypass -File scripts\package-portable.ps1
 `+crt-static` 把 VC++ 运行库静态链接进 exe，绿色包不再依赖 `VCRUNTIME140.dll`。
 
 输出在 `dist\kba-<版本>-win64-portable\` 和同名 `.zip`。包内包含 `kba.exe`、文档、
-`LICENSE`、`THIRD_PARTY_NOTICES.md`，以及一个空的 `data\`。不包含个人曲库、录音和约
-12 GB 的分析器；首次启动按向导安装分析器，或者手动把已有的 `data\vendor`、`data\models`
-复制进去并修正 `pyvenv.cfg`。
+`LICENSE`、`THIRD_PARTY_NOTICES.md`，以及一个只带 `README.txt` 的 `data\`。不包含个人曲库、
+录音和约 12 GB 的分析器；首次启动按向导安装分析器，或者手动把已有的 `data\vendor`、
+`data\models` 复制进去并修正 `pyvenv.cfg`。
 
-构建 release 版需要 `fxc.exe`（Windows SDK 的 DirectX 着色器编译器）。如果构建时报
-`Failed to find fxc.exe`，安装 Windows SDK 后重试，或通过 `GPUI_FXC_PATH` 指向 `fxc.exe`。
+## 常见问题
+
+### 构建时报 `Failed to find fxc.exe`
+
+构建 release 版需要 `fxc.exe`（Windows SDK 的 DirectX 着色器编译器）。安装 Windows SDK
+后重试，或通过 `GPUI_FXC_PATH` 指向 `fxc.exe`。
+
+### `cargo update` 后依赖解析失败
+
+`app-core` 依赖的 `lofty 0.23.x` 已全部被 yank，本仓库靠 `Cargo.lock` 固定 0.23.3。
+不要对整个工作区执行 `cargo update`；需要升级单个依赖时用 `cargo update -p <crate>`，
+详见根目录 README。
+
+### 移动程序目录后分析器无法启动
+
+修正 `data\vendor\venv\pyvenv.cfg` 的 `home`，指向新目录里的
+`data\vendor\python\cpython-3.10.22-windows-x86_64-none`。
+
+### 想释放磁盘空间
+
+设置页的“数据”区域可以分别清理歌词、歌曲、视频和模型缓存；原始歌曲和录音不会被删除。
+歌曲 / 模型缓存在分析进行中不可清理。

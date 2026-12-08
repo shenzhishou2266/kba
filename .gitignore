@@ -3,27 +3,23 @@
 **/target/
 *.pdb
 
-# ---- Runtime data (music library, analyzer, models, recordings) ----
+# ---- Runtime data (library index, analyzer, models, recordings) ----
 /data/
 
 # ---- Local distribution packages ----
 /dist/
 
-# ---- IDE / editor ----
-/.idea/
-/.vscode/
-*.iml
-
-# ---- Local agent tooling (skills installed for the working environment) ----
+# ---- Local agent tooling ----
+# Skills installed for the local AI coding assistant; not part of the app.
 /.agents/
 
-# ---- Logs, dumps and OS junk ----
+# ---- Logs, crash dumps and OS junk ----
 *.log
 *.dmp
 Thumbs.db
+ehthumbs.db
 Desktop.ini
 .DS_Store
-ehthumbs.db
 
 # ---- Local environment / secrets ----
 .env

@@ -11,27 +11,32 @@ K吧（`kba`）以 **GPL-3.0-or-later** 发布，完整文本见 [LICENSE](LICEN
 - 许可：**GPL-3.0-or-later**
 - 说明：来源、应用过的补丁和更新方式见 [vendor/app-core/VENDOR.md](vendor/app-core/VENDOR.md)
 
-`app-core` 是 K吧 整体采用 GPL-3.0-or-later 的原因：它被链接进本程序，因此本程序整体按 GPL 分发。
+`app-core` 是 K吧 整体采用 GPL-3.0-or-later 的原因：它被链接进本程序，因此本程序整体按
+GPL 分发。
 
-## Rust 直接依赖
+## Rust 依赖
 
-| 组件 | 版本 | 许可 |
-|---|---|---|
-| gpui | 0.2.2 | Apache-2.0 |
-| cpal | 0.18.2 | Apache-2.0 |
-| symphonia | 0.5.5 | MPL-2.0 |
-| flacenc | 0.5.1 | Apache-2.0 |
-| rfd | 0.16.1 | MIT |
-| image | 0.25.10 | MIT OR Apache-2.0 |
-| serde / serde_json | 1.x | MIT OR Apache-2.0 |
-| unicode-segmentation | 1.x | MIT OR Apache-2.0 |
-| taffy | 0.9.0 | MIT |
-| diesel | 2.2.x | MIT OR Apache-2.0 |
-| lofty | 0.23.3 | MIT OR Apache-2.0 |
-| ureq | 3.x | MIT OR Apache-2.0 |
-| zip | 4.x | MIT |
-| chardetng | 1.0.0 | Apache-2.0 OR MIT |
-| encoding_rs | 0.8.x | (Apache-2.0 OR MIT) AND BSD-3-Clause |
+下表列出主要直接依赖，以及通过 `app-core` 引入的关键传递依赖。精确版本以
+[Cargo.lock](Cargo.lock) 为准。
+
+| 组件 | 版本 | 许可 | 来源 |
+|---|---|---|---|
+| gpui | 0.2.2 | Apache-2.0 | 直接 |
+| cpal | 0.18.2 | Apache-2.0 | 直接 |
+| symphonia | 0.5.5 | MPL-2.0 | 直接 |
+| flacenc | 0.5.1 | Apache-2.0 | 直接 |
+| rfd | 0.16.1 | MIT | 直接 |
+| image | 0.25.10 | MIT OR Apache-2.0 | 直接 |
+| serde / serde_json | 1.0.x | MIT OR Apache-2.0 | 直接 |
+| unicode-segmentation | 1.12.0 | MIT OR Apache-2.0 | 直接 |
+| embed-resource | 3.0.7 | MIT | 构建依赖 |
+| taffy | 0.9.0 | MIT | GPUI 传递 |
+| diesel | 2.2.12 | MIT OR Apache-2.0 | app-core 传递 |
+| lofty | 0.23.3 | MIT OR Apache-2.0 | app-core 传递 |
+| ureq | 3.3.0 | MIT OR Apache-2.0 | app-core 传递 |
+| zip | 4.6.1 | MIT | app-core 传递 |
+| chardetng | 1.0.0 | Apache-2.0 OR MIT | app-core 传递 |
+| encoding_rs | 0.8.35 | (Apache-2.0 OR MIT) AND BSD-3-Clause | app-core 传递 |
 
 完整的传递依赖和精确版本见 [Cargo.lock](Cargo.lock)。这些 crate 的许可证文本随各自的
 crate 源码一起分发，可从 crates.io 或 `cargo vendor` 获取。

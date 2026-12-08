@@ -5,54 +5,85 @@
 <h1 align="center">K吧 · kba</h1>
 
 <p align="center">
-  一个用 Rust 编写的 Windows 本地 K 歌应用：本地曲库、人声分离、逐句评分、录音作品与排行榜。
+  Windows 本地 K 歌应用：本地曲库、人声分离、逐句评分、录音作品与排行榜。
 </p>
 
-## 项目简介
+<p align="center">
+  <a href="docs/USAGE.md">使用说明</a> ·
+  <a href="docs/SETUP.md">安装与运行</a> ·
+  <a href="docs/SCORING.md">评分规则</a> ·
+  <a href="docs/README.md">文档索引</a>
+</p>
 
-K吧（项目名和可执行文件为 `kba`）是一个自用的 PC 端 K 歌应用。它不依赖在线曲库或账号体系，
-曲库索引、分析结果、录音和设置都保存在本机 `data\` 目录；原始歌曲仍留在你添加的音乐文件夹里。
-程序目录可以整体移动；如果 `data\` 里已经装了分析器，移动后需要修正 venv 的 `pyvenv.cfg`，
-见 [docs/SETUP.md](docs/SETUP.md)。
+## K吧是什么
 
-- **纯 Rust 主体**：界面用 [GPUI](https://github.com/zed-industries/zed)（Zed 的 GPU 加速 UI 框架），
-  音频引擎基于 CPAL / Symphonia / flacenc 自行实现。
-- **本地优先**：曲库、分析缓存和作品都是本地文件，排行榜由本地录音统计；
-  仓库不包含任何歌曲、模型或录音。首次安装分析器会下载依赖和模型，
-  本地没有歌词时分析器会向 lrclib.net 查询；日常演唱和排行榜不需要网络。
-- **本地分析**：复用 Nightingale 的 `app-core`（已 vendored）完成扫描、缓存、歌词和分析队列，
-  人声分离 / 对齐由本地 Python 分析器执行。
-- **可量化的演唱反馈**：逐句累计评分、音准 70% + 节奏 30% 的加权、音高图和最终等级。
+K吧是一个自用的 PC 端 K 歌应用，项目名和可执行文件为 `kba`。它不依赖在线曲库或账号体系：
+曲库索引、分析结果、录音和设置都保存在本机，原始歌曲仍留在你添加的音乐文件夹里。
 
-## 主要功能
+- **本地优先**：没有曲库服务器，也没有登录；日常演唱和排行榜都不需要网络。
+- **本地分析**：人声 / 伴奏分离、歌词对齐和原唱音高分析都在本机完成。
+- **逐句评分**：按歌词逐句累计，音准 70% + 节奏 30%，给出 SSS / SS / S / A / B / C / D 等级。
+- **完整流程**：搜索和管理曲库、演唱、录音、回放、重混、作品管理和排行榜。
 
-- **曲库**：多个本地音乐文件夹、标题 / 歌手 / 专辑搜索、歌单、手动播放队列；
-  同名 `.lrc` / `.elrc` 自动导入为歌词。
-- **分析**：后台队列管理人声 / 伴奏分离、歌词对齐、原唱音高与 onset 参考；
-  首次运行按向导安装分析器，已经就绪时直接跳过。
+## 功能
+
+- **曲库**：添加多个本地音乐文件夹，按标题 / 歌手 / 专辑搜索，支持歌单和手动播放队列；
+  同名 `.lrc` / `.elrc` 会自动导入为歌词。
+- **分析**：后台队列管理人声 / 伴奏分离、歌词对齐、原唱音高与节奏参考；首次运行按向导安装
+  分析器，已经就绪时直接跳过。
 - **演唱**：播放 / 暂停、±10 秒跳转、伴奏 / 原唱 / 麦克风独立增益、领唱开关、
   延迟补偿与自动测试、跳过前奏 / 尾奏。
-- **评分**：按歌词逐句累加，每句 100 分，整首满分随有效句数变化；
-  句分 = 覆盖率 ×（音准 70% + 节奏 30%），等级为 SSS / SS / S / A / B / C / D。
-- **录音与作品**：自动录制麦克风干声；保存为 WAV / FLAC 混音并保留 `_vocal.wav`；
+- **评分**：每句满分 100，整首满分随有效句数变化；句分 = 覆盖率 ×（音准 70% + 节奏 30%），
+  没唱 / 跳过的句子记 0。
+- **录音与作品**：自动录制麦克风干声，保存为 WAV / FLAC 混音并保留 `_vocal.wav`；
   支持回放、重混、重命名、导出和删除。
 - **排行榜**：歌曲总榜、本曲榜和录音历史，可按演唱者、时间范围和关键词筛选。
-- **界面**：深色 / 浅色主题；曲库、演唱歌单和歌词列表使用虚拟化渲染。
+- **设置**：深色 / 浅色主题；麦克风、延迟补偿、数据目录和缓存清理。
+- **界面**：曲库、演唱歌单和歌词列表使用虚拟化渲染，长列表也能流畅滚动。
 
-更细的交互说明见 [docs/USAGE.md](docs/USAGE.md)，评分规则见 [docs/SCORING.md](docs/SCORING.md)。
+## 界面
 
-## 技术栈
+<table>
+  <tr>
+    <td width="50%">
+      <img src="screenshot/曲库页面.png" width="100%" alt="曲库页面"><br>
+      <sub>曲库：多文件夹、搜索、歌单与播放队列</sub>
+    </td>
+    <td width="50%">
+      <img src="screenshot/演唱页面.png" width="100%" alt="演唱页面"><br>
+      <sub>演唱：逐句歌词、音高图与实时评分</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="screenshot/回放页面.png" width="100%" alt="回放与结算"><br>
+      <sub>回放与结算：得分、等级和最需要练的句子</sub>
+    </td>
+    <td width="50%">
+      <img src="screenshot/作品页面.png" width="100%" alt="作品页面"><br>
+      <sub>作品：回放、重混、重命名、导出与删除</sub>
+    </td>
+  </tr>
+</table>
 
-| 层 | 技术 |
-|---|---|
-| 语言 | Rust 1.94.1（edition 2024，由 `rust-toolchain.toml` 固定） |
-| UI | GPUI `0.2.2`，自绘控件与设计 token（`kba-ui`） |
-| 音频 | CPAL 输出 / 输入、Symphonia 解码、flacenc 编码 |
-| 分析 | Nightingale `app-core`（SQLite、扫描、缓存、歌词、队列） |
-| 分析运行时 | 本地 Python 环境（WhisperX、audio-separator 等，按需安装） |
-| 存储 | SQLite 曲库 + JSON sidecar / 配置文件 |
+截图来自实际运行界面。
 
-## 快速开始
+## 下载与安装
+
+### 绿色版
+
+在 GitHub Releases 下载最新的 `kba-<版本>-win64-portable.zip`，解压到任意目录，双击
+`kba.exe` 启动。不需要安装器，整个文件夹可以移动。
+
+首次启动会检查分析器：
+
+- 已经装好：直接进入主界面。
+- 还没装好：显示安装向导，联网下载 Python 运行时、依赖和模型。体积较大，请预留磁盘空间。
+
+如果 `data\` 里带有分析器，移动文件夹后需要修正 `vendor\venv\pyvenv.cfg` 的 `home`，
+详见 [docs/SETUP.md](docs/SETUP.md)。
+
+### 从源码运行
 
 要求：Windows 10/11、Rust 1.94.1、MSVC 工具链，以及可用的音频输出和麦克风设备。
 
@@ -60,64 +91,52 @@ K吧（项目名和可执行文件为 `kba`）是一个自用的 PC 端 K 歌应
 cargo run -p kba-app
 ```
 
-首次启动会检查分析器：已就绪时直接进入主界面；未就绪时显示安装页，并在后台安装。
-数据目录采用绿色版布局，即**可执行文件旁边的 `data\`**；开发时 `.cargo/config.toml`
-通过 `KBA_DATA_DIR` 把它指到项目根目录的 `data\`。
+检查数据目录和分析器状态：
 
 ```bash
 cargo run -p kba-app -- --doctor
-# data: <项目根目录>\data
-# analyzer: Ready
 ```
 
-开发构建把诊断信息输出到终端；release / 绿色版是 GUI 程序，`--doctor` 会弹出诊断对话框。
+完整的构建、数据目录、分析器复用和绿色版打包说明见 [docs/SETUP.md](docs/SETUP.md)。
 
-发布时把 `kba.exe` 和 `data\` 放在同一层，不需要安装器。`data\` 里已有分析器时，整体移动后
-需要修正 `vendor\venv\pyvenv.cfg` 的 `home`；安装细节、复用已有分析器和 venv 迁移见
-[docs/SETUP.md](docs/SETUP.md)。
+## 快速上手
 
-打包绿色版：
+1. 在“曲库”左侧添加你的音乐文件夹，等待扫描完成。
+2. 选中歌曲开始分析。分析会生成伴奏 / 原唱音轨、时间轴歌词和参考音高，首次需要联网下载模型。
+3. 分析完成后，右键歌曲进入“演唱”，或从顶部“演唱”打开演唱歌单。
+4. 点“开始演唱”会同时录音；唱完点“完成”查看得分、等级和最需要练的句子。
+5. 点“保存录音”后，作品会出现在“作品”页，并计入排行榜。
+6. 有 `_vocal.wav` 的作品可以重混；在“设置”里可以切换主题、选择麦克风、清理缓存。
 
-```powershell
-$env:RUSTFLAGS = '-C target-feature=+crt-static'
-cargo build --release -p kba-app
-powershell -ExecutionPolicy Bypass -File scripts\package-portable.ps1
-```
+## 常见问题
 
-`+crt-static` 让 exe 不再依赖 `VCRUNTIME140.dll`，更适合绿色分发。
+### 首次分析为什么很慢？
 
-## 项目结构
+第一次运行需要下载 Python 依赖和模型，体积较大；之后分析都在本地执行。日常演唱和排行榜
+不需要网络，只有本地没有歌词时分析器才会联网查询。
 
-```text
-crates/
-  kba-app/     入口：GPUI Application、窗口、根视图和屏幕
-               （曲库 / 演唱 / 作品 / 排行榜 / 设置 / 首启）
-  kba-ui/      设计 token 与通用控件
-  kba-audio/   音频引擎：解码、重采样、混音、录音、音高与节奏
-  kba-core/    领域类型、排行榜、音高 / 乐理、评分、录音 sidecar
-  kba-bridge/  app-core 门面与 kba 自己的 JSON 存储
-docs/
-  ARCHITECTURE.md  模块职责、所有权规则、测试与冒烟清单
-  SCORING.md       评分规则与数据模型
-  USAGE.md         界面交互说明
-  SETUP.md         安装、数据目录与分析器
-vendor/
-  app-core/        Nightingale 的 app-core（来源与补丁见 VENDOR.md）
-data/              运行时数据（已忽略，不提交）
-```
+### 为什么有的歌不能计分？
 
-依赖方向：`kba-app → kba-ui / kba-audio / kba-bridge / kba-core`；
-`kba-audio`、`kba-bridge → kba-core`；`kba-ui` 只依赖 GPUI。
-`kba-core` 不引用 GPUI、CPAL 或 `app-core` 的类型。详见
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+评分需要原唱音高轨。只有伴奏、没有原唱轨的歌曲本次不计分；没有歌词的歌曲只保留音高图。
+
+### 移动程序目录后分析器打不开？
+
+修正 `data\vendor\venv\pyvenv.cfg` 的 `home`，指向新目录里的
+`data\vendor\python\cpython-3.10.22-windows-x86_64-none`。
+
+### 如何释放磁盘空间？
+
+在“设置 → 数据”里可以分别清理歌词、歌曲、视频和模型缓存；原始歌曲和录音不会被删除。
+歌曲 / 模型缓存在分析进行中不可清理。
 
 ## 文档
 
 - [docs/USAGE.md](docs/USAGE.md)：曲库、演唱、评分、作品与排行榜的界面行为。
-- [docs/SCORING.md](docs/SCORING.md)：逐句评分规则、状态机和 sidecar 字段。
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：模块边界、所有权规则和测试覆盖。
 - [docs/SETUP.md](docs/SETUP.md)：环境要求、数据目录和分析器安装 / 迁移。
-- [vendor/app-core/VENDOR.md](vendor/app-core/VENDOR.md)：vendored `app-core` 的来源和本地补丁。
+- [docs/SCORING.md](docs/SCORING.md)：逐句评分规则、状态机和 sidecar 字段。
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：模块边界、所有权规则、构建与测试。
+- [docs/PROJECT-FILES.md](docs/PROJECT-FILES.md)：仓库中已提交的目录和文件说明。
+- [docs/README.md](docs/README.md)：文档索引。
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：第三方组件、来源和许可。
 
 ## 开发
@@ -128,54 +147,24 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets
 ```
 
-当前测试共 469 个（`app-core` 59、`kba-app` 202、`kba-audio` 104、`kba-bridge` 13、
-`kba-core` 72、`kba-ui` 19）。GPUI 渲染、真实声卡和文件对话框仍需手工冒烟，
-清单见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#手工冒烟清单)。
-
-### Cargo.lock
-
-`app-core` 依赖 `lofty ^0.23`，而 0.23.x 已全部被 yank（Nightingale 自己靠锁文件固定
-0.23.3 才能构建）。本仓库继承了 Nightingale 的 `Cargo.lock`，因此可以正常构建。
-
-**不要对整个工作区执行 `cargo update`**，否则会重新解析依赖并因 yanked 版本失败。
-需要升级单个依赖时用 `cargo update -p <crate>`；如果必须重建锁文件，先把 `app-core`
-的 `lofty` 升到 `0.24` / `0.25`（需同步修改其调用点）。
-
-### 构建性能
-
-- `Cargo.toml` 单独提高了 `gpui`、`taffy`、`image` 和 `kba-app` 在 dev 构建下的
-  `opt-level`，避免界面拖动、滚动和按钮反馈发涩。
-- `kba-audio`、Symphonia 和 `flacenc` 也在 dev 构建下优化，因为未优化的 MP3 解码和
-  FLAC 编码会慢到不可用。
-- 如果仍觉得不跟手，先用 `cargo run --release -p kba-app` 排除 debug 构建本身的影响。
-
-## 路线图
-
-- [ ] 多演唱者档案：接入创建 / 切换界面。数据层已有 `create_profile` / `switch_profile`，
-  界面目前只读取默认档案，没有创建或切换入口。
-- [ ] 应用内 LRC 编辑：当前只能导入同名 `.lrc` / `.elrc`，或由分析器生成歌词。
-- [ ] 伴奏 / 原唱轨改用带限重采样：麦克风输入和录音干声已经使用 windowed-sinc，
-  但 stem 播放和变调仍是线性插值。
+模块边界、音频管线、评分接线、测试清单和手工冒烟清单见
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。发布打包和构建环境见
+[docs/SETUP.md](docs/SETUP.md)。
 
 ## 数据与隐私
 
 - 曲库索引、分析缓存、模型、录音和配置都只保存在本机 `data\`；原始歌曲不会被复制或上传。
 - 首次安装分析器会下载 Python 依赖和模型；本地没有歌词时，分析器会向 lrclib.net 查询歌词。
-  日常演唱和排行榜不需要账号；分析在本地执行，只有缺歌词时才需要联网。
-- 排行榜和“本曲最佳”完全由本地已保存的录音 sidecar 统计。
-- 仓库的 `.gitignore` 排除了 `target/`、`data/`、IDE 配置、日志和本地 Agent 工具目录。
+- 排行榜和“本曲最佳”完全由本地已保存的录音统计，不需要账号。
 
 ## 许可
 
 Copyright (C) 2026 K吧 contributors.
 
-本项目按 **GNU General Public License v3.0 or later（GPL-3.0-or-later）** 发布，
-完整文本见 [LICENSE](LICENSE)。
+本项目按 **GNU General Public License v3.0 or later（GPL-3.0-or-later）** 发布，完整文本见
+[LICENSE](LICENSE)。
 
-`vendor/app-core` 来自 Nightingale，按 GPL-3.0-or-later 授权并被链接进本程序，
-因此整个 K吧 也必须按 GPL 分发。
-
-对外分发 `kba.exe` 或绿色包时，必须同时提供本项目的完整对应源代码或有效的源代码获取方式
-（GPL-3.0 第 6 条），保留第三方版权与许可声明，并附带 GPL-3.0 文本。第三方组件见
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。当前源码保存在私有仓库；
-对外分发前需要把对应源码一并提供给接收者，或把源码公开到可访问的位置。
+`vendor/app-core` 来自 Nightingale，按 GPL-3.0-or-later 授权并被链接进本程序，因此整个
+K吧 也必须按 GPL 分发。对外分发 `kba.exe` 或绿色包时，请同时提供本项目的完整对应源代码
+或有效的源代码获取方式，并保留第三方版权与许可声明。第三方组件见
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
