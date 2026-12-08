@@ -44,6 +44,65 @@ const LYRIC_VIEWPORT_HEIGHT: f32 = LYRIC_LINE_HEIGHT * LYRIC_VISIBLE_LINES;
 const INTRO_SKIP_LEAD_MS: u64 = 3_000;
 /// Let the last note ring for a moment before offering to skip the outro.
 const OUTRO_SKIP_LEAD_MS: u64 = 1_000;
+/// Credit labels at the start of most LRC files ("词：…", "编曲/混音：…",
+/// "Lyrics by：…"). Those timed lines are metadata, not lyrics to sing, so they
+/// must not become the intro target.
+const LYRIC_CREDIT_MARKERS: &[&str] = &[
+    "词",
+    "曲",
+    "编曲",
+    "制作",
+    "混音",
+    "母带",
+    "录音",
+    "出品",
+    "发行",
+    "监制",
+    "统筹",
+    "策划",
+    "企划",
+    "宣发",
+    "宣传",
+    "推广",
+    "营销",
+    "演唱",
+    "原唱",
+    "和声",
+    "和音",
+    "伴唱",
+    "吉他",
+    "贝斯",
+    "弦乐",
+    "钢琴",
+    "配唱",
+    "人声",
+    "商务",
+    "艺人",
+    "鸣谢",
+    "总监",
+    "项目",
+    "二胡",
+    "笛子",
+    "小号",
+    "提琴",
+    "昆曲",
+    "念白",
+    "电吹管",
+    "lyrics",
+    "lyricist",
+    "composed",
+    "composer",
+    "written",
+    "produced",
+    "arranged",
+    "producer",
+    "vocal",
+    "music",
+    "mix",
+    "master",
+    "guitar",
+    "bass",
+];
 /// Pitch graph keeps the last few seconds of reference and microphone pitch.
 const PITCH_HISTORY_MS: u64 = 10_000;
 const PITCH_GRAPH_HEIGHT: f32 = 56.0;
@@ -246,7 +305,10 @@ impl RootView {
         if self.main.player().is_none() {
             return;
         }
-        let Some((first_lyric_ms, _)) = lyric_bounds(self.sing_stage.lyrics()) else {
+        let song_title = self.catalog.selected_song().map(|song| song.title.clone());
+        let Some((first_lyric_ms, _)) =
+            lyric_bounds(self.sing_stage.lyrics(), song_title.as_deref())
+        else {
             return;
         };
         let target = first_lyric_ms.saturating_sub(INTRO_SKIP_LEAD_MS);
@@ -432,10 +494,11 @@ impl RootView {
                 )
             })
             .unwrap_or((position_ms, self.main.snapshot().transport.duration_ms));
-        let lyric_bounds = lyric_bounds(self.sing_stage.lyrics());
-        let show_skip_intro = lyric_bounds.is_some_and(|(first_lyric_ms, _)| {
-            position_ms < first_lyric_ms.saturating_sub(INTRO_SKIP_LEAD_MS)
-        });
+        let lyric_bounds = lyric_bounds(self.sing_stage.lyrics(), Some(song.title.as_str()));
+        let show_skip_intro = !reviewing
+            && lyric_bounds.is_some_and(|(first_lyric_ms, _)| {
+                position_ms < first_lyric_ms.saturating_sub(INTRO_SKIP_LEAD_MS)
+            });
         let show_skip_outro = !reviewing
             && lyric_bounds.is_some_and(|(_, last_lyric_ms)| {
                 position_ms > last_lyric_ms.saturating_add(OUTRO_SKIP_LEAD_MS)
@@ -2006,19 +2069,142 @@ fn pitch_legend(theme: Theme, label: &'static str, color: u32) -> AnyElement {
     ui::pitch_legend(theme, label, color)
 }
 
-fn lyric_bounds(lyrics: &[LyricSegment]) -> Option<(u64, u64)> {
-    let first = lyrics.iter().map(|segment| segment.start_ms as u64).min()?;
-    let last = lyrics.iter().map(|segment| segment.end_ms as u64).max()?;
-    Some((first, last))
+fn lyric_bounds(lyrics: &[LyricSegment], song_title: Option<&str>) -> Option<(u64, u64)> {
+    let first = lyrics
+        .iter()
+        .find(|segment| !is_lyric_metadata(segment, song_title))?;
+    let last = lyrics
+        .iter()
+        .rev()
+        .find(|segment| !is_lyric_metadata(segment, song_title))?;
+    Some((first.start_ms as u64, last.end_ms as u64))
+}
+
+/// Whether a timed line is file metadata rather than something the singer
+/// performs: the "Title - Artist" header, credits and copyright notices.
+///
+/// LRC files commonly begin with several such lines, each with a real
+/// timestamp. Counting them as lyrics made the first lyric start at 0:00, so
+/// the skip-intro button (and its seek target) never had an intro to skip.
+fn is_lyric_metadata(segment: &LyricSegment, song_title: Option<&str>) -> bool {
+    let text = segment.text.trim();
+    if text.is_empty() {
+        return true;
+    }
+
+    // A title header carries a dash ("Title - Artist", "Title-Artist"). A
+    // first sung line that happens to equal the title has no dash and is kept.
+    if let Some(title) = song_title.map(str::trim).filter(|title| !title.is_empty())
+        && text.contains(title)
+        && (text.contains(" - ") || text.contains('-') || text.contains('－') || text.contains('—'))
+    {
+        return true;
+    }
+
+    // Credit lines such as "词：…", "编曲/混音：…" or "Lyrics by：…".
+    if let Some((prefix, _)) = text.split_once(['：', ':']) {
+        let prefix = prefix.trim().to_lowercase();
+        if !prefix.is_empty()
+            && prefix.chars().count() <= 24
+            && LYRIC_CREDIT_MARKERS
+                .iter()
+                .any(|marker| prefix.contains(marker))
+        {
+            return true;
+        }
+    }
+
+    // Section/promo markers and copyright notices some files append.
+    text.starts_with('【')
+        || text.starts_with('『')
+        || text.starts_with('[')
+        || text.starts_with("未经")
+        || text.contains("不得翻唱")
+        || text.contains("著作权")
+        || text.contains("版权")
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{LYRIC_LINE_HEIGHT, LYRIC_VIEWPORT_HEIGHT, LYRIC_VISIBLE_LINES};
+    use super::{
+        LYRIC_LINE_HEIGHT, LYRIC_VIEWPORT_HEIGHT, LYRIC_VISIBLE_LINES, is_lyric_metadata,
+        lyric_bounds,
+    };
+    use kba_core::LyricSegment;
+
+    fn lyric(start_ms: u32, end_ms: u32, text: &str) -> LyricSegment {
+        LyricSegment {
+            text: text.to_string(),
+            start_ms,
+            end_ms,
+            words: Vec::new(),
+        }
+    }
 
     #[test]
     fn lyric_viewport_keeps_five_full_rows() {
         assert_eq!(LYRIC_VISIBLE_LINES, 5.0);
         assert_eq!(LYRIC_VIEWPORT_HEIGHT, LYRIC_LINE_HEIGHT * 5.0);
+    }
+
+    #[test]
+    fn lyric_bounds_skip_title_credits_and_trailing_notice() {
+        let lyrics = vec![
+            lyric(0, 8_730, "不分手的恋爱 - 汪苏泷"),
+            lyric(8_730, 17_470, "词：汪苏泷"),
+            lyric(17_470, 26_210, "曲：汪苏泷"),
+            lyric(26_210, 29_320, "不知不觉不问 不痛不痒"),
+            lyric(183_190, 187_190, "爱永远一样"),
+            lyric(187_190, 191_000, "未经许可，不得翻唱或使用"),
+        ];
+
+        assert_eq!(
+            lyric_bounds(&lyrics, Some("不分手的恋爱")),
+            Some((26_210, 187_190))
+        );
+    }
+
+    #[test]
+    fn lyric_bounds_keep_a_first_line_that_equals_the_title() {
+        let lyrics = vec![
+            lyric(17_920, 22_040, "被伤过的心还可以爱谁"),
+            lyric(22_040, 25_730, "没人心疼的滋味"),
+        ];
+
+        assert_eq!(
+            lyric_bounds(&lyrics, Some("被伤过的心还可以爱谁")),
+            Some((17_920, 25_730))
+        );
+    }
+
+    #[test]
+    fn lyric_bounds_skip_english_credits() {
+        let lyrics = vec![
+            lyric(0, 1_770, "Big Big World - Emilia"),
+            lyric(1_770, 3_550, "Lyrics by：Emilia Rydberg"),
+            lyric(3_550, 5_320, "Composed by：Lasse Anderson"),
+            lyric(5_320, 7_760, "I'm a big big girl"),
+        ];
+
+        assert_eq!(
+            lyric_bounds(&lyrics, Some("Big Big World")),
+            Some((5_320, 7_760))
+        );
+    }
+
+    #[test]
+    fn lyric_bounds_with_only_metadata_have_no_intro_or_outro() {
+        let lyrics = vec![
+            lyric(0, 4_000, "纯音乐 - 某人"),
+            lyric(4_000, 8_000, "作曲：某人"),
+        ];
+
+        assert_eq!(lyric_bounds(&lyrics, Some("纯音乐")), None);
+    }
+
+    #[test]
+    fn a_colon_inside_a_real_lyric_is_kept() {
+        assert!(!is_lyric_metadata(&lyric(1_000, 2_000, "我说：走吧"), None));
+        assert!(is_lyric_metadata(&lyric(0, 1_000, "制作人：某人"), None));
     }
 }
