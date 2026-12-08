@@ -166,6 +166,6 @@ Copyright (C) 2026 K吧 contributors.
 [LICENSE](LICENSE)。
 
 `vendor/app-core` 来自 Nightingale，按 GPL-3.0-or-later 授权并被链接进本程序，因此整个
-K吧 也必须按 GPL 分发。对外分发 `kba.exe` 或绿色包时，请同时提供本项目的完整对应源代码
-或有效的源代码获取方式，并保留第三方版权与许可声明。第三方组件见
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+K吧 也必须按 GPL 分发。本项目的源代码公开在
+<https://github.com/shenzhishou2266/kba>；对外分发 `kba.exe` 或绿色包时，请保留第三方
+版权与许可声明。第三方组件见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

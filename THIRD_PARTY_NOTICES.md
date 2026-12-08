@@ -51,7 +51,8 @@ crate 源码一起分发，可从 crates.io 或 `cargo vendor` 获取。
 
 对外分发 `kba.exe` 或绿色包时，请同时提供：
 
-1. 本项目的完整对应源代码，或有效的源代码获取方式（GPL-3.0 第 6 条）；
+1. 本项目的完整对应源代码（<https://github.com/shenzhishou2266/kba>），或有效的源代码
+   获取方式（GPL-3.0 第 6 条）；
 2. GPL-3.0 文本（[LICENSE](LICENSE)）；
 3. 本文件和 `vendor/app-core/VENDOR.md` 中的版权与来源说明；
 4. 如果包内包含 Python 分析器或模型，再附上对应组件的许可信息。
