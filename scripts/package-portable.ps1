@@ -29,11 +29,9 @@ New-Item -ItemType Directory -Path (Join-Path $out 'data') -Force | Out-Null
 Copy-Item (Join-Path $root 'packaging\DATA-README.txt') (Join-Path $out 'data\README.txt')
 
 Copy-Item $exe (Join-Path $out 'kba.exe')
-Copy-Item (Join-Path $root 'README.md') $out
 Copy-Item (Join-Path $root 'LICENSE') $out
 Copy-Item (Join-Path $root 'THIRD_PARTY_NOTICES.md') $out
 Copy-Item (Join-Path $root 'packaging\PORTABLE-README.txt') $out
-Copy-Item (Join-Path $root 'screenshot') $out -Recurse
 Copy-Item (Join-Path $root 'docs') $out -Recurse
 
 $iconDir = Join-Path $out 'crates\kba-app\assets'

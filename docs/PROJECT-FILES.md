@@ -59,12 +59,14 @@ crates/
 
 ## scripts 与 packaging
 
-- `scripts/package-portable.ps1`：把 release 构建、README 截图、文档、许可证和绿色版
-  数据目录说明组装成可分发目录和同名 zip。
+- `scripts/package-portable.ps1`：把 release 构建、文档、许可证和绿色版数据目录说明
+  组装成可分发目录和同名 zip。
 - `packaging/PORTABLE-README.txt`：绿色版根目录的快速说明。
 - `packaging/DATA-README.txt`：绿色版 `data\README.txt` 的文本。
 
-改发布流程时，同时检查脚本复制了哪些文件，以及 README / SETUP 里的打包命令是否仍然一致。
+仓库根目录的 `README.md` 和 `screenshot/` 只用于 GitHub 展示，不进入绿色包；绿色包内的
+说明入口是 `PORTABLE-README.txt` 和 `docs\`。改发布流程时，同时检查脚本复制了哪些文件，
+以及 SETUP 里的打包命令是否仍然一致。
 
 ## 新增文件时
 
